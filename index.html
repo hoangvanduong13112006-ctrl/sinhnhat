@@ -1,0 +1,217 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chúc Mừng Sinh Nhật Hài Hước</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body, html {
+      width: 100%; height: 100%;
+      background-color: #050508;
+      overflow: hidden;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    /* Màn hình chờ mở quà để kích hoạt nhạc 100% */
+    #startScreen {
+      position: fixed; inset: 0;
+      background: #050508;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: opacity 0.6s ease;
+    }
+
+    .gift-btn {
+      padding: 18px 35px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(45deg, #ff0066, #ff4d94);
+      border: none;
+      border-radius: 50px;
+      box-shadow: 0 0 25px #ff0066;
+      animation: pulse 1.5s infinite;
+      cursor: pointer;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    #starCanvas {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%; z-index: 1;
+    }
+
+    #wishContainer {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%; z-index: 2;
+      pointer-events: none;
+    }
+
+    .falling-wish {
+      position: absolute; top: -80px;
+      padding: 10px 18px; border-radius: 25px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff; font-size: 16px; font-weight: 700;
+      white-space: nowrap;
+      animation: fallDown linear forwards;
+    }
+
+    @keyframes fallDown {
+      0% { transform: translateY(0); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(calc(100vh + 120px)); opacity: 0; }
+    }
+
+    .center-title {
+      position: fixed; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 3; text-align: center; pointer-events: none;
+    }
+
+    .center-title h1 {
+      font-size: clamp(28px, 6vw, 52px);
+      color: #ff4d94;
+      text-shadow: 0 0 15px #ff4d94, 0 0 30px #ff0066;
+      letter-spacing: 2px;
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #ff4d94, 0 0 20px #ff0066; }
+      to   { text-shadow: 0 0 20px #ff80b3, 0 0 40px #ff1a75; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Màn hình chạm để bật nhạc -->
+  <div id="startScreen" onclick="startShow()">
+    <button class="gift-btn">Bấm vào đi em =))</button>
+  </div>
+
+  <audio id="bgMusic" loop>
+    <source src="nhac.mp3" type="audio/mpeg">
+  </audio>
+
+  <canvas id="starCanvas"></canvas>
+
+  <div class="center-title">
+    <h1>Hép bi bớt đây Dịu nhee😆</h1>
+  </div>
+
+  <div id="wishContainer"></div>
+
+  <script>
+    const music = document.getElementById("bgMusic");
+    let started = false;
+
+    function startShow() {
+      if (started) return;
+      started = true;
+
+      // Phát nhạc ngay lập tức
+      music.play();
+
+      // Ẩn màn hình chờ
+      const screen = document.getElementById("startScreen");
+      screen.style.opacity = "0";
+      setTimeout(() => screen.style.display = "none", 600);
+
+      // Bắt đầu thả câu chúc
+      createFallingWish();
+      setInterval(createFallingWish, 1400);
+    }
+
+    const wishes = [
+      "🎂 Chúc mừng sinh nhật! Tuổi mới bớt báo lại nha!",
+      "💸 Chúc bạn tiền vào như nước sông Đà, tiền ra nhỏ giọt như cà phê phin!",
+      "✨ Thêm một tuổi mới, nhan sắc thăng hạng, nếp nhăn tạm hoãn!",
+      "🥳 Chúc bạn ăn mãi không béo, ngủ mãi không muộn giờ làm!",
+      "🚀 Tuổi mới chúc bạn làm gì cũng thắng, trừ tăng cân!",
+      "🎁 Quà cáp gì tầm này, có tấm lòng vàng của tui là quý lắm rồi!",
+      "🍀 Chúc bạn đi đường nhặt được tiền, mở ví thấy đầy đô!",
+      "😎 Thêm tuổi mới bớt cọc tính, bớt sân si cho đời thêm tươi!",
+      "🌟 Chúc bạn công việc thuận lợi, lương tăng vù vù như giá xăng!",
+      "💖 Chúc bạn luôn vui vẻ như chim sẻ, khỏe mạnh như đại bàng!",
+      "🎈 Tuổi mới chúc mọi deadline đều tự động né bạn ra!",
+      "🍕 Chúc bạn cả năm ấm no, lúc nào cũng có trà sữa uống miễn phí!",
+      "🎉 Happy Birthday! Già thêm một tuổi nhưng tâm hồn vẫn mãi tuổi 18!"
+    ];
+
+    const colors = ["#ff7eb3", "#7afcff", "#feff9c", "#fff740", "#ff65a3", "#b8ff9e"];
+    const container = document.getElementById("wishContainer");
+    let wishIndex = 0;
+
+    function createFallingWish() {
+      const el = document.createElement("div");
+      el.className = "falling-wish";
+      el.innerText = wishes[wishIndex];
+      wishIndex = (wishIndex + 1) % wishes.length;
+
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      el.style.color = color;
+      el.style.borderColor = color;
+      el.style.boxShadow = `0 0 12px ${color}40`;
+
+      const maxLeft = Math.max(10, window.innerWidth - 380);
+      el.style.left = Math.floor(Math.random() * maxLeft) + "px";
+
+      const duration = Math.random() * 4 + 7;
+      el.style.animationDuration = duration + "s";
+
+      container.appendChild(el);
+      setTimeout(() => el.remove(), duration * 1000);
+    }
+
+    // Bầu trời sao chạy sẵn làm nền
+    const canvas = document.getElementById("starCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    const stars = [];
+    for (let i = 0; i < 180; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 1.8 + 0.4,
+        alpha: Math.random(),
+        speed: Math.random() * 0.02 + 0.005
+      });
+    }
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(star => {
+        star.alpha += star.speed;
+        if (star.alpha >= 1 || star.alpha <= 0.1) star.speed = -star.speed;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${star.alpha})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(drawStars);
+    }
+    drawStars();
+  </script>
+</body>
+</html>
